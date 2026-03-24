@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<body style="text-align:center">
+
+<h2>🎤 Voice Chatbot</h2>
+<button onclick="start()">Start Speaking</button>
+
+<p id="user"></p>
+<p id="bot"></p>
+
+<script>
+const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+function start() {
+    rec.start();
+}
+
+rec.onresult = function(e) {
+    let text = e.results[0][0].transcript;
+    document.getElementById("user").innerText = "You: " + text;
+
+    fetch("http://127.0.0.1:5000/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: text})
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("bot").innerText = "Bot: " + data.reply;
+
+        let speech = new SpeechSynthesisUtterance(data.reply);
+        speechSynthesis.speak(speech);
+    });
+}
+</script>
+
+</body>
+</html>
